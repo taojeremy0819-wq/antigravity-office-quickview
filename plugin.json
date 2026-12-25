@@ -1,0 +1,9 @@
+{
+  "name": "office-quickview",
+  "displayName": "文档快速预览",
+  "version": "1.0.0",
+  "description": "极简只读本地文档预览器：在右侧栏直接预览 Word (.docx)、Excel (.xlsx/.xls/.csv/.tsv)、PPT (.pptx) 和 PDF (.pdf)，支持任意本地目录成品。",
+  "author": "taojeremy0819-wq",
+  "homepage": "https://github.com/taojeremy0819-wq/antigravity-office-quickview",
+  "repository": "https://github.com/taojeremy0819-wq/antigravity-office-quickview"
+}

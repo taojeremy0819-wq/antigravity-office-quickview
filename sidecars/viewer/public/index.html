@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>文档预览</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/preload.js"></script>
+</head>
+<body>
+  <div class="qv-app">
+    <header class="qv-bar">
+      <div class="qv-bar-left">
+        <span id="file-badge" class="qv-badge" hidden>DOC</span>
+        <span id="file-name" class="qv-title">文档预览</span>
+      </div>
+      <div class="qv-bar-controls" id="format-controls"></div>
+      <div class="qv-bar-right">
+        <button id="btn-reload" class="qv-icon-btn" type="button" title="重新加载" hidden>↻</button>
+        <div class="qv-recent-wrap">
+          <button id="btn-recent" class="qv-btn" type="button" title="切换最近生成的文档">最近文件 ▾</button>
+          <div id="recent-popover" class="qv-popover" hidden>
+            <div class="qv-popover-head">
+              <span>最近成品</span>
+              <button id="btn-recent-refresh" class="qv-link-btn" type="button">刷新</button>
+            </div>
+            <div id="recent-popover-list" class="qv-recent-list"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="stage" class="qv-stage"></main>
+
+    <footer id="sheet-bar" class="qv-sheetbar" hidden></footer>
+  </div>
+
+  <script src="/vendor/jszip.min.js"></script>
+  <script src="/vendor/docx-preview.min.js"></script>
+  <script src="/vendor/xlsx.full.min.js"></script>
+  <script src="/vendor/pdfjs/pdf.min.js"></script>
+  <script src="/pptx-renderer.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

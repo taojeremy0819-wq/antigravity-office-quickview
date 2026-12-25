@@ -1,0 +1,27 @@
+{
+  "command": "node",
+  "args": ["server.mjs"],
+  "restart_policy": "always",
+  "display_name": "文档预览",
+  "description": "极简只读 Office 与 PDF 文档预览（Word / Excel / PPT / PDF）",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "文档预览",
+    "views": [
+      {
+        "title": "文档预览",
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "file_extensions": [
+          ".docx",
+          ".xlsx",
+          ".xls",
+          ".csv",
+          ".tsv",
+          ".pptx",
+          ".pdf"
+        ]
+      }
+    ]
+  }
+}
