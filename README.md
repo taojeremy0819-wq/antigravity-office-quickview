@@ -34,7 +34,7 @@
 - **Google Antigravity**（支持 `plugin.json` 与 `SIDECAR_UI_ENTRYPOINT_AUX_PANE`）
 - **Node.js `>= 20.0.0`**
 
-> **重要**：请确保克隆后的文件夹名称保持为 **`office-quickview`**（不要改名），以匹配内置规则中的 `sidecar://office-quickview/viewer/` 一键预览链接。
+> **提示**：建议将克隆后的文件夹名称保持为 **`office-quickview`**，与 `plugin.json` 中的插件标识一致。
 
 ### Windows (PowerShell)
 
@@ -55,7 +55,7 @@ git clone https://github.com/taojeremy0819-wq/antigravity-office-quickview.git ~
 
 ## 使用方式
 
-1. **对话内一键预览**：插件自带规则 [rules/AGENTS.md](./rules/AGENTS.md)，当 AI 生成、修改或交付 Office / PDF 成品时，会自动附带类似 `[预览 报告.docx](sidecar://office-quickview/viewer/?file=...)` 的右侧栏预览链接，点一下即可查看。
+1. **点击文件链接直接预览**：插件已在 `sidecar.json` 中注册 `.docx` / `.xlsx` / `.xls` / `.csv` / `.tsv` / `.pptx` / `.pdf` 文件关联，在对话中直接点击常规文件链接即可在右侧栏自动预览，无需额外附带重复的预览链接。
 2. **手动打开面板**：在 Antigravity 右侧栏顶部点 `+` 选择 **文档预览**，即可：
    - 浏览最近生成的成品列表（自动扫描当前工作区与 `~/.gemini/antigravity/scratch`）；
    - 或在输入框粘贴任意本地绝对路径（如 `C:\path\to\file.docx` 或 `/path/to/file.pdf`）回车预览。
@@ -107,8 +107,6 @@ office-quickview/
 ├── README.md
 ├── THIRD_PARTY_NOTICES.md
 ├── .gitignore
-├── rules/
-│   └── AGENTS.md
 └── sidecars/
     └── viewer/
         ├── sidecar.json
