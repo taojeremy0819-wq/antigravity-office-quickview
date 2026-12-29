@@ -1,132 +1,111 @@
-# 文档快速预览 (office-quickview)
+# Office QuickView (office-quickview)
+
+**English** | [简体中文](README.zh-CN.md)
 
 <p align="left">
   <img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT License" />
   <img src="https://img.shields.io/badge/Runtime-100%25%20Offline-6366f1?style=flat-square" alt="100% Offline" />
   <img src="https://img.shields.io/badge/Mode-Read--Only-3b82f6?style=flat-square" alt="Read-Only" />
   <img src="https://img.shields.io/badge/Node-%3E%3D20.0.0-14b8a6?style=flat-square" alt="Node >= 20" />
+  <img src="https://img.shields.io/badge/Language-EN%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-f59e0b?style=flat-square" alt="EN | 简体中文" />
 </p>
 
-面向 **Google Antigravity** 的极简、纯只读、100% 离线右侧栏文档预览插件。让你在对话里直接点开 AI 生成的 **Word、Excel、PPT、PDF** 成品核对内容，无需切出软件打开本机 Office，也不受当前工作区限制。
+A minimalist, strictly read-only, 100% offline side-pane document previewer for **Google Antigravity**. Click any AI-generated **Word, Excel, PowerPoint, or PDF** file link directly inside your conversation to inspect it without leaving Antigravity or launching desktop Office.
 
-## 为什么做这个插件
+## Preview
 
-- **只做好一件事：只读预览**——没有文件树、没有编辑器、没有写回逻辑、没有对话轨迹面板，界面干净轻量。
-- **不限工作区目录**——无论是项目目录、桌面还是 Antigravity 默认 `scratch` 暂存目录里的成品，点一下就能预览。
-- **100% 离线可用**——全部前端渲染引擎（含 PDF 中文 `cmaps` 与标准字体）已内置在 `vendor/` 目录，解压/克隆即用，无需 `npm install`，零外部 CDN 请求。
-- **明确报错、不吞异常**——文件缺失、格式不支持或体积超限时，直接给出清晰的中文原因提示与重试按钮。
+<p align="center">
+  <img src="docs/preview-en.png" alt="Office QuickView English Preview" width="720" />
+</p>
 
-## 支持格式与功能
+## Why This Plugin
 
-| 格式 | 扩展名 | 支持特性 |
+- **One job, done cleanly**: Read-only preview only — no file tree, no editor, no write-back endpoints, no trace pane.
+- **No workspace restriction**: Preview files in your project folder, Desktop, or Antigravity's default `scratch` directory.
+- **100% offline**: All frontend renderers (including PDF CJK `cmaps` and standard fonts) are bundled inside `vendor/`. No `npm install`, zero external CDNs.
+- **Bilingual (English / Simplified Chinese)**: Automatically detects your browser/system language (`en` or `zh-CN`), with a one-click **`中 / EN`** toggle right in the top bar (saved in `localStorage`).
+- **Clear, explicit errors**: Missing files, unsupported formats, or oversized files display crisp localized error messages with a retry button.
+
+## Supported Formats
+
+| Format | Extensions | Capabilities |
 | :--- | :--- | :--- |
-| **Word** | `.docx` | `docx-preview` 原生排版与内嵌图片预览、页眉/页脚/脚注、可折叠标题大纲（H1–H4）、60%–180% 缩放 |
-| **Excel / CSV** | `.xlsx`, `.xls`, `.csv`, `.tsv` | 多工作表底部标签切换、合并单元格渲染、表头与行号吸顶、CSV/TSV 的 UTF-8 与 GB18030 自动识别、关键词实时筛选、大表分页（每页 300 行） |
-| **PowerPoint** | `.pptx` | 纯 JS OOXML 幻灯片渲染（主题色、形状/文本框、图片、表格、组合图形）、自动等比缩放、工具栏与键盘 `← / →` 翻页、演讲者备注展开 |
-| **PDF** | `.pdf` | `PDF.js` 离线渲染（内置 169 个中文 `cmaps` 与 16 个标准字体）、按视口懒渲染、页码跳转与缩放 |
+| **Word** | `.docx` | Native `docx-preview` layout & embedded images, headers/footers/footnotes, collapsible heading outline (H1–H4), 60%–180% zoom |
+| **Excel / CSV** | `.xlsx`, `.xls`, `.csv`, `.tsv` | Multi-sheet tabs, merged cells, sticky headers & row numbers, UTF-8 / GB18030 auto-detection, live keyword filter, pagination (300 rows/page) |
+| **PowerPoint** | `.pptx` | Pure-JS OOXML slide renderer (theme colors, shapes/textboxes, images, tables, groups), auto-fit scaling, toolbar & `← / →` navigation, speaker notes |
+| **PDF** | `.pdf` | Offline `PDF.js` rendering (169 CJK `cmaps` + 16 standard fonts), viewport lazy rendering, page jump & zoom |
 
-> **说明**：插件遵循宿主亮/暗主题变量，同时保持 Word / PPT / PDF 纸面为纯白 `#ffffff`，避免深色模式下排版偏色。
+> Follows host light/dark theme variables while keeping Word / PPT / PDF pages crisp white (`#ffffff`).
 
-## 快速安装
+## Installation
 
-### 环境要求
+### Requirements
 
-- **Google Antigravity**（支持 `plugin.json` 与 `SIDECAR_UI_ENTRYPOINT_AUX_PANE`）
+- **Google Antigravity** (supporting `plugin.json` and `SIDECAR_UI_ENTRYPOINT_AUX_PANE`)
 - **Node.js `>= 20.0.0`**
 
-> **提示**：建议将克隆后的文件夹名称保持为 **`office-quickview`**，与 `plugin.json` 中的插件标识一致。
+> Keep the extracted/cloned folder name as **`office-quickview`** to match `plugin.json`.
 
-### Windows (PowerShell)
+### Option 1: Download Release ZIP
 
+Download **`office-quickview-v1.1.0.zip`** from the [Releases page](https://github.com/taojeremy0819-wq/antigravity-office-quickview/releases) and extract it into:
+- **Windows**: `%USERPROFILE%\.gemini\config\plugins\office-quickview`
+- **macOS / Linux**: `~/.gemini/config/plugins/office-quickview`
+
+### Option 2: Git Clone
+
+**Windows (PowerShell):**
 ```powershell
 $pluginsDir = Join-Path $env:USERPROFILE ".gemini\config\plugins"
 New-Item -ItemType Directory -Force -Path $pluginsDir | Out-Null
 git clone https://github.com/taojeremy0819-wq/antigravity-office-quickview.git (Join-Path $pluginsDir "office-quickview")
 ```
 
-### macOS / Linux (Bash)
-
+**macOS / Linux (Bash):**
 ```bash
 mkdir -p ~/.gemini/config/plugins
 git clone https://github.com/taojeremy0819-wq/antigravity-office-quickview.git ~/.gemini/config/plugins/office-quickview
 ```
 
-安装完成后，**重启一下 Antigravity**（或刷新插件缓存），即可在左侧 **Plugins / Customizations** 中看到 **文档快速预览**。
+Restart Antigravity (or refresh plugins) after installation. You will find **Office QuickView** under **Plugins / Customizations**.
 
-## 使用方式
+## Usage
 
-1. **点击文件链接直接预览**：插件已在 `sidecar.json` 中注册 `.docx` / `.xlsx` / `.xls` / `.csv` / `.tsv` / `.pptx` / `.pdf` 文件关联，在对话中直接点击常规文件链接即可在右侧栏自动预览，无需额外附带重复的预览链接。
-2. **手动打开面板**：在 Antigravity 右侧栏顶部点 `+` 选择 **文档预览**，即可：
-   - 浏览最近生成的成品列表（自动扫描当前工作区与 `~/.gemini/antigravity/scratch`）；
-   - 或在输入框粘贴任意本地绝对路径（如 `C:\path\to\file.docx` 或 `/path/to/file.pdf`）回车预览。
+1. **Click any document link** in chat: `.docx`, `.xlsx`, `.xls`, `.csv`, `.tsv`, `.pptx`, and `.pdf` are registered in `sidecar.json`, so clicking a standard link opens it in the right pane automatically.
+2. **Open manually**: Click `+` at the top of Antigravity's right pane and select **Office QuickView** to browse recent outputs or paste any absolute file path.
+3. **Switch language**: Click **`中 / EN`** in the top-right toolbar to switch immediately between English and Simplified Chinese.
 
-## 安全与隐私机制
+## Security & Privacy
 
-- **仅绑定本地回环**：通过 Antigravity 官方 `sidecar_sdk` 仅监听 `127.0.0.1`，不对外网或局域网暴露端口。
-- **Token 鉴权**：所有文件 API（`/api/file-info`、`/api/file-raw`、`/api/recent`）均为 `POST` 请求，由 `sidecar_sdk` 强制校验 `X-Sidecar-Token`。
-- **纯只读无副作用**：不提供任何写入、编辑、删除或执行外部程序的接口。
-- **路径与格式白名单**：拒绝相对路径、空字节与系统设备路径（`\\.\` / `\\?\`）；仅允许白名单后缀（`.docx` / `.xlsx` / `.xls` / `.csv` / `.tsv` / `.pptx` / `.pdf`），单文件上限 64 MB。
-- **DOCX DOM 净化**：移除潜在的 `script` / `iframe` / `object` / `embed` / `form` 与内联事件属性，拦截外部网络图片，仅允许 `blob:` 和 `data:image/` 资源。
-- **零联网与零遥测**：不加载任何外部 CDN，不上传任何文档内容或使用统计。
+- **Loopback only**: Binds solely to `127.0.0.1` via Antigravity's official `sidecar_sdk`.
+- **Token auth**: All file endpoints (`/api/file-info`, `/api/file-raw`, `/api/recent`) require `POST` with a valid `X-Sidecar-Token`.
+- **Strictly read-only**: No write, edit, delete, or external command execution APIs.
+- **Path & extension allowlist**: Blocks relative paths, null bytes, and Windows device paths (`\\.\` / `\\?\`). Enforces a 64 MB per-file limit.
+- **DOCX DOM sanitization**: Strips `script`, `iframe`, `object`, `embed`, `form`, and inline event handlers; blocks external network images (allows only `blob:` and `data:image/`).
+- **Zero network / zero telemetry**: Never loads external CDNs or uploads document content.
 
-## 本地自测
+## Self-Test
 
-插件内置独立端到端自测脚本（仅使用临时虚拟测试文件，不依赖个人数据，跑完自动清理）：
+Run the built-in end-to-end self-test (uses temporary synthetic files and cleans up automatically):
 
 ```bash
 node sidecars/viewer/server.mjs --self-test
 ```
 
-自测会验证：
-- 静态资源与 `vendor/pdfjs/cmaps/` 均正常返回 HTTP 200；
-- 无 Token 访问 API 返回 HTTP 401；
-- 非白名单文件后缀返回 HTTP 403；
-- 临时虚拟 `.docx` / `.csv` 文件信息与字节读取完整一致；
-- `/api/recent` 目录扫描功能正常。
+## Credits & Third-Party Notices
 
-## 致谢与参考来源
+Full license texts are available in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md):
 
-本项目在设计与实现上参考并感谢以下优秀开源项目（详见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)）：
-
-- **[burnerous/antigravity-sidecar-studio](https://github.com/burnerous/antigravity-sidecar-studio)**（MIT License, Copyright (c) 2026 Lu0H1N）
-  - 本项目的 **PPTX 纯前端只读解析与渲染核心**（`sidecars/viewer/public/pptx-renderer.js`）精简并改编自该项目的 `pptx-viewer.js`，仅保留只读解析与渲染逻辑，已移除所有编辑、写回、批注及外部转换功能。
-  - 同时参考了其在 Antigravity Sidecar 静态资源分发、`sidecar://` 深链传参以及离线渲染依赖组织方面的实践经验。
-- **内置离线渲染库**：
-  - [JSZip](https://stuk.github.io/jszip/)（MIT / GPL-3.0）
-  - [docx-preview](https://github.com/VolodymyrBaydalka/docxjs)（Apache-2.0）
-  - [SheetJS (`xlsx@0.20.3`)](https://sheetjs.com/)（Apache-2.0）
-  - [PDF.js (`pdfjs-dist@3.11.174`)](https://mozilla.github.io/pdf.js/)（Apache-2.0，含 `cmaps/` 与 `standard_fonts/`）
-- **宿主框架**：Google Antigravity `sidecar_sdk`。
-
-## 目录结构
-
-```text
-office-quickview/
-├── plugin.json
-├── LICENSE
-├── README.md
-├── THIRD_PARTY_NOTICES.md
-├── .gitignore
-└── sidecars/
-    └── viewer/
-        ├── sidecar.json
-        ├── server.mjs
-        ├── public/
-        │   ├── index.html
-        │   ├── styles.css
-        │   ├── pptx-renderer.js
-        │   └── app.js
-        └── vendor/
-            ├── jszip.min.js
-            ├── docx-preview.min.js
-            ├── xlsx.full.min.js
-            └── pdfjs/
-                ├── pdf.min.js
-                ├── pdf.worker.min.js
-                ├── cmaps/
-                └── standard_fonts/
-```
+- **[burnerous/antigravity-sidecar-studio](https://github.com/burnerous/antigravity-sidecar-studio)** (MIT License, Copyright (c) 2026 Lu0H1N)
+  - Our pure-JS read-only PPTX parser/renderer (`sidecars/viewer/public/pptx-renderer.js`) is distilled and adapted from `pptx-viewer.js`, keeping only read-only rendering (all editing/commenting/conversion features removed).
+  - Also informed our Antigravity sidecar static asset routing and offline vendor packaging.
+- **Bundled offline libraries**:
+  - [JSZip](https://stuk.github.io/jszip/) (MIT / GPL-3.0)
+  - [docx-preview](https://github.com/VolodymyrBaydalka/docxjs) (Apache-2.0)
+  - [SheetJS (`xlsx@0.20.3`)](https://sheetjs.com/) (Apache-2.0)
+  - [PDF.js (`pdfjs-dist@3.11.174`)](https://mozilla.github.io/pdf.js/) (Apache-2.0, with `cmaps/` and `standard_fonts/`)
+- **Host SDK**: Google Antigravity `sidecar_sdk`.
 
 ## License
 
-本项目自有代码基于 [MIT License](./LICENSE) 开源；打包的第三方库各自遵循其原始开源协议，详见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+Original code is released under the [MIT License](./LICENSE). Bundled third-party libraries remain under their respective licenses.

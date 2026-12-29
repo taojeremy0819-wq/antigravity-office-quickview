@@ -51,9 +51,11 @@ const MIME_TYPES = {
 };
 
 class HttpError extends Error {
-  constructor(status, message) {
+  constructor(status, message, code = 'INTERNAL_ERROR', detail = '') {
     super(message);
     this.status = status;
+    this.code = code;
+    this.detail = detail;
   }
 }
 
@@ -82,8 +84,8 @@ function jsonResponse(ResponseClass, data, status = 200) {
  */
 export function resolveAllowedDocPath(rawInput) {
   let raw = String(rawInput ?? '').trim();
-  if (!raw) throw new HttpError(400, '文件路径不能为空');
-  if (raw.includes('\0')) throw new HttpError(400, '文件路径包含非法字符');
+  if (!raw) throw new HttpError(400, 'File path cannot be empty.', 'EMPTY_PATH');
+  if (raw.includes('\0')) throw new HttpError(400, 'File path contains illegal characters.', 'ILLEGAL_PATH');
 
   if (/^file:/i.test(raw)) {
     let normalized = raw;
@@ -95,23 +97,23 @@ export function resolveAllowedDocPath(rawInput) {
     try {
       raw = fileURLToPath(normalized);
     } catch {
-      throw new HttpError(400, '无法解析 file:// 路径');
+      throw new HttpError(400, 'Unable to parse file:// URI.', 'INVALID_FILE_URI');
     }
   }
 
-  // 禁止 Windows 设备路径 (\\.\ 或 \\?\)
+  // Block Windows device paths (\\.\ or \\?\)
   if (/^\\\\[.?]\\/.test(raw)) {
-    throw new HttpError(403, '禁止访问系统设备路径');
+    throw new HttpError(403, 'Access to system device paths is forbidden.', 'DEVICE_PATH_FORBIDDEN');
   }
 
   if (!isAbsolute(raw)) {
-    throw new HttpError(400, '请输入完整的本地绝对路径');
+    throw new HttpError(400, 'Please enter a full absolute local path.', 'RELATIVE_PATH');
   }
 
   const fullPath = resolve(raw);
   const ext = extname(fullPath).toLowerCase();
   if (!ALLOWED_EXTENSIONS.has(ext)) {
-    throw new HttpError(403, `不支持的文件格式（${ext || '无扩展名'}），仅支持 Word / Excel / PPT / PDF`);
+    throw new HttpError(403, `Unsupported file format (${ext || 'no extension'}). Only Word, Excel, PPT, and PDF are supported.`, 'UNSUPPORTED_FORMAT', ext || '');
   }
 
   let st;
@@ -119,20 +121,20 @@ export function resolveAllowedDocPath(rawInput) {
     st = statSync(fullPath);
   } catch (err) {
     if (err?.code === 'ENOENT' || err?.code === 'ENOTDIR') {
-      throw new HttpError(404, `文件不存在：${fullPath}`);
+      throw new HttpError(404, `File not found: ${fullPath}`, 'NOT_FOUND', fullPath);
     }
     if (err?.code === 'EACCES' || err?.code === 'EPERM') {
-      throw new HttpError(403, `没有读取权限：${fullPath}`);
+      throw new HttpError(403, `Permission denied: ${fullPath}`, 'NO_PERMISSION', fullPath);
     }
-    throw new HttpError(500, `无法读取文件信息：${err?.message || err}`);
+    throw new HttpError(500, `Unable to read file metadata: ${err?.message || err}`, 'STAT_FAILED', String(err?.message || err));
   }
 
   if (!st.isFile()) {
-    throw new HttpError(400, '目标路径不是普通文件');
+    throw new HttpError(400, 'Target path is not a regular file.', 'NOT_A_FILE');
   }
   if (st.size > MAX_FILE_BYTES) {
     const mb = (st.size / (1024 * 1024)).toFixed(1);
-    throw new HttpError(413, `文件过大（${mb} MB），预览上限为 64 MB`);
+    throw new HttpError(413, `File is too large (${mb} MB). Preview limit is 64 MB.`, 'FILE_TOO_LARGE', mb);
   }
 
   return {
@@ -280,7 +282,7 @@ function registerRoutes(app, ResponseClass) {
       const info = resolveAllowedDocPath(data?.path);
       return jsonResponse(ResponseClass, info, 200);
     } catch (err) {
-      return jsonResponse(ResponseClass, { error: err?.message || '读取文件信息失败' }, err?.status || 500);
+      return jsonResponse(ResponseClass, { error: err?.message || 'Failed to read file metadata.', code: err?.code || 'INTERNAL_ERROR', detail: err?.detail || '' }, err?.status || 500);
     }
   }, 'POST');
 
@@ -297,7 +299,7 @@ function registerRoutes(app, ResponseClass) {
         },
       });
     } catch (err) {
-      return jsonResponse(ResponseClass, { error: err?.message || '读取文件内容失败' }, err?.status || 500);
+      return jsonResponse(ResponseClass, { error: err?.message || 'Failed to read file contents.', code: err?.code || 'INTERNAL_ERROR', detail: err?.detail || '' }, err?.status || 500);
     }
   }, 'POST');
 
@@ -306,7 +308,7 @@ function registerRoutes(app, ResponseClass) {
       const files = collectRecentFiles(data?.workspaceUris);
       return jsonResponse(ResponseClass, { files }, 200);
     } catch (err) {
-      return jsonResponse(ResponseClass, { error: err?.message || '扫描最近文档失败' }, 500);
+      return jsonResponse(ResponseClass, { error: err?.message || 'Failed to scan recent files.', code: 'SCAN_FAILED', detail: '' }, 500);
     }
   }, 'POST');
 }

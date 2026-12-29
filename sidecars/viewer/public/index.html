@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>文档预览</title>
+  <title>Office QuickView</title>
   <link rel="stylesheet" href="/styles.css" />
   <script src="/preload.js"></script>
 </head>
@@ -12,17 +12,18 @@
     <header class="qv-bar">
       <div class="qv-bar-left">
         <span id="file-badge" class="qv-badge" hidden>DOC</span>
-        <span id="file-name" class="qv-title">文档预览</span>
+        <span id="file-name" class="qv-title">Office QuickView</span>
       </div>
       <div class="qv-bar-controls" id="format-controls"></div>
       <div class="qv-bar-right">
-        <button id="btn-reload" class="qv-icon-btn" type="button" title="重新加载" hidden>↻</button>
+        <button id="btn-lang" class="qv-btn" type="button" title="Switch language / 切换语言">中</button>
+        <button id="btn-reload" class="qv-icon-btn" type="button" title="Reload" hidden>↻</button>
         <div class="qv-recent-wrap">
-          <button id="btn-recent" class="qv-btn" type="button" title="切换最近生成的文档">最近文件 ▾</button>
+          <button id="btn-recent" class="qv-btn" type="button" title="Switch recent documents">Recent ▾</button>
           <div id="recent-popover" class="qv-popover" hidden>
             <div class="qv-popover-head">
-              <span>最近成品</span>
-              <button id="btn-recent-refresh" class="qv-link-btn" type="button">刷新</button>
+              <span id="recent-popover-title">Recent Files</span>
+              <button id="btn-recent-refresh" class="qv-link-btn" type="button">Refresh</button>
             </div>
             <div id="recent-popover-list" class="qv-recent-list"></div>
           </div>

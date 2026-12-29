@@ -6,11 +6,182 @@
   const SHEET_BAR = document.getElementById('sheet-bar');
   const FILE_BADGE = document.getElementById('file-badge');
   const FILE_NAME = document.getElementById('file-name');
+  const BTN_LANG = document.getElementById('btn-lang');
   const BTN_RELOAD = document.getElementById('btn-reload');
   const BTN_RECENT = document.getElementById('btn-recent');
   const RECENT_POPOVER = document.getElementById('recent-popover');
+  const RECENT_POPOVER_TITLE = document.getElementById('recent-popover-title');
   const RECENT_POPOVER_LIST = document.getElementById('recent-popover-list');
   const BTN_RECENT_REFRESH = document.getElementById('btn-recent-refresh');
+
+  const I18N = {
+    en: {
+      appTitle: 'Office QuickView',
+      langToggle: '中',
+      langTitle: 'Switch to Simplified Chinese / 切换为简体中文',
+      reloadTitle: 'Reload',
+      recentBtn: 'Recent ▾',
+      recentBtnTitle: 'Switch recent documents',
+      recentTitle: 'Recent Files',
+      refresh: 'Refresh',
+      loadingDoc: 'Loading document…',
+      readingDoc: 'Reading document…',
+      renderingDoc: 'Rendering document…',
+      scanning: 'Scanning…',
+      loading: 'Loading…',
+      scanFailed: 'Scan failed',
+      errorTitle: 'Unable to preview this document',
+      unknownError: 'Unknown error',
+      retry: 'Retry',
+      emptyRecent: 'No Word / Excel / PPT / PDF files found yet.',
+      emptyHeading: 'Preview local document (read-only)',
+      pathPlaceholder: 'Paste full file path, e.g. C:\\path\\to\\file.docx',
+      previewBtn: 'Preview',
+      emptyHint: 'Supports .docx / .xlsx / .xls / .csv / .tsv / .pptx / .pdf from any local directory, 100% offline.',
+      recentHeading: 'Recently generated files',
+      externalImg: (alt) => `[External image: ${alt || 'blocked'}]`,
+      missingDocxLib: 'Missing offline docx-preview library.',
+      noOutline: 'No headings detected',
+      outline: 'Outline',
+      zoomOut: 'Zoom out',
+      zoomReset: 'Reset zoom',
+      zoomIn: 'Zoom in',
+      missingXlsxLib: 'Missing offline SheetJS (xlsx) library.',
+      noSheets: 'Workbook contains no sheets.',
+      filterPlaceholder: 'Filter keywords…',
+      emptySheet: 'This sheet is empty',
+      matchedRows: (m, t) => `${m} / ${t} rows`,
+      totalRows: (t) => `${t} rows`,
+      missingPptxLib: 'Missing PPTX renderer module.',
+      noSlides: 'Presentation contains no slides.',
+      prevSlide: 'Previous slide (←)',
+      nextSlide: 'Next slide (→)',
+      notes: 'Notes',
+      noNotes: '(No speaker notes on this slide)',
+      missingPdfLib: 'Missing offline PDF.js library.',
+      pdfPage: (n) => `Page ${n}`,
+      unsupportedExt: (ext) => `Unsupported format: ${ext}`,
+      readInfoFailed: (code) => `Failed to read file metadata (HTTP ${code})`,
+      readRawFailed: (code) => `Failed to read file contents (HTTP ${code})`,
+      errCodes: {
+        EMPTY_PATH: () => 'File path cannot be empty.',
+        ILLEGAL_PATH: () => 'File path contains illegal characters.',
+        INVALID_FILE_URI: () => 'Unable to parse file:// URI.',
+        DEVICE_PATH_FORBIDDEN: () => 'Access to system device paths is forbidden.',
+        RELATIVE_PATH: () => 'Please enter a full absolute local path.',
+        UNSUPPORTED_FORMAT: (d) => `Unsupported format (${d || 'no extension'}). Only Word, Excel, PPT, and PDF are supported.`,
+        NOT_FOUND: (d) => `File not found: ${d}`,
+        NO_PERMISSION: (d) => `Permission denied: ${d}`,
+        STAT_FAILED: (d) => `Unable to read file metadata: ${d}`,
+        NOT_A_FILE: () => 'Target path is not a regular file.',
+        FILE_TOO_LARGE: (d) => `File is too large (${d} MB). Preview limit is 64 MB.`,
+        SCAN_FAILED: () => 'Failed to scan recent files.',
+      },
+    },
+    'zh-CN': {
+      appTitle: '文档预览',
+      langToggle: 'EN',
+      langTitle: 'Switch to English / 切换为英文',
+      reloadTitle: '重新加载',
+      recentBtn: '最近文件 ▾',
+      recentBtnTitle: '切换最近生成的文档',
+      recentTitle: '最近成品',
+      refresh: '刷新',
+      loadingDoc: '正在加载文档…',
+      readingDoc: '正在读取文档…',
+      renderingDoc: '正在渲染文档…',
+      scanning: '正在扫描…',
+      loading: '加载中…',
+      scanFailed: '扫描失败',
+      errorTitle: '无法预览此文档',
+      unknownError: '发生未知错误',
+      retry: '重试',
+      emptyRecent: '暂未扫描到 Word / Excel / PPT / PDF 文件。',
+      emptyHeading: '打开本地文档预览（纯只读）',
+      pathPlaceholder: '粘贴完整文件路径，如 C:\\path\\to\\file.docx',
+      previewBtn: '预览',
+      emptyHint: '支持 .docx / .xlsx / .xls / .csv / .tsv / .pptx / .pdf，不限工作区，纯离线本地渲染。',
+      recentHeading: '最近生成的成品',
+      externalImg: (alt) => `[外部图片: ${alt || '已屏蔽'}]`,
+      missingDocxLib: '缺少 docx-preview 离线库',
+      noOutline: '未检测到标题大纲',
+      outline: '大纲',
+      zoomOut: '缩小',
+      zoomReset: '重置缩放',
+      zoomIn: '放大',
+      missingXlsxLib: '缺少 SheetJS (xlsx) 离线库',
+      noSheets: '工作簿中没有可显示的工作表',
+      filterPlaceholder: '筛选关键词…',
+      emptySheet: '此工作表为空',
+      matchedRows: (m, t) => `匹配 ${m} / ${t} 行`,
+      totalRows: (t) => `${t} 行`,
+      missingPptxLib: '缺少 PPTX 渲染模块',
+      noSlides: 'PPTX 文件中没有可显示的幻灯片',
+      prevSlide: '上一页 (←)',
+      nextSlide: '下一页 (→)',
+      notes: '备注',
+      noNotes: '（本页无演讲者备注）',
+      missingPdfLib: '缺少 PDF.js 离线库',
+      pdfPage: (n) => `第 ${n} 页`,
+      unsupportedExt: (ext) => `不支持的格式：${ext}`,
+      readInfoFailed: (code) => `读取文件信息失败 (HTTP ${code})`,
+      readRawFailed: (code) => `读取文件内容失败 (HTTP ${code})`,
+      errCodes: {
+        EMPTY_PATH: () => '文件路径不能为空',
+        ILLEGAL_PATH: () => '文件路径包含非法字符',
+        INVALID_FILE_URI: () => '无法解析 file:// 路径',
+        DEVICE_PATH_FORBIDDEN: () => '禁止访问系统设备路径',
+        RELATIVE_PATH: () => '请输入完整的本地绝对路径',
+        UNSUPPORTED_FORMAT: (d) => `不支持的文件格式（${d || '无扩展名'}），仅支持 Word / Excel / PPT / PDF`,
+        NOT_FOUND: (d) => `文件不存在：${d}`,
+        NO_PERMISSION: (d) => `没有读取权限：${d}`,
+        STAT_FAILED: (d) => `无法读取文件信息：${d}`,
+        NOT_A_FILE: () => '目标路径不是普通文件',
+        FILE_TOO_LARGE: (d) => `文件过大（${d} MB），预览上限为 64 MB`,
+        SCAN_FAILED: () => '扫描最近文档失败',
+      },
+    },
+  };
+
+  function detectInitialLang() {
+    try {
+      const saved = localStorage.getItem('qv.lang');
+      if (saved === 'en' || saved === 'zh-CN') return saved;
+    } catch {}
+    const nav = String(navigator.language || '').toLowerCase();
+    return nav.startsWith('zh') ? 'zh-CN' : 'en';
+  }
+
+  let currentLang = detectInitialLang();
+  function t() {
+    return I18N[currentLang] || I18N.en;
+  }
+
+  function translateApiError(payload, fallback) {
+    const dict = t();
+    if (payload?.code && dict.errCodes[payload.code]) {
+      return dict.errCodes[payload.code](payload.detail || '');
+    }
+    return payload?.error || fallback;
+  }
+
+  function applyStaticI18n() {
+    const dict = t();
+    document.documentElement.lang = currentLang;
+    document.title = dict.appTitle;
+    if (BTN_LANG) {
+      BTN_LANG.textContent = dict.langToggle;
+      BTN_LANG.title = dict.langTitle;
+    }
+    BTN_RELOAD.title = dict.reloadTitle;
+    BTN_RECENT.textContent = dict.recentBtn;
+    BTN_RECENT.title = dict.recentBtnTitle;
+    if (RECENT_POPOVER_TITLE) RECENT_POPOVER_TITLE.textContent = dict.recentTitle;
+    BTN_RECENT_REFRESH.textContent = dict.refresh;
+    if (!currentFilePath) {
+      FILE_NAME.textContent = dict.appTitle;
+    }
+  }
 
   const SHEET_PAGE_SIZE = 300;
   let currentFilePath = '';
@@ -91,7 +262,7 @@
     clearEl(STAGE);
     const box = document.createElement('div');
     box.className = 'qv-center';
-    box.textContent = text || '正在加载文档…';
+    box.textContent = text || t().loadingDoc;
     STAGE.appendChild(box);
   }
 
@@ -104,11 +275,11 @@
 
     const title = document.createElement('div');
     title.className = 'qv-error-title';
-    title.textContent = '无法预览此文档';
+    title.textContent = t().errorTitle;
 
     const msg = document.createElement('div');
     msg.className = 'qv-error-msg';
-    msg.textContent = message || '发生未知错误';
+    msg.textContent = message || t().unknownError;
 
     card.appendChild(title);
     card.appendChild(msg);
@@ -117,7 +288,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'qv-btn';
-      btn.textContent = '重试';
+      btn.textContent = t().retry;
       btn.addEventListener('click', onRetry);
       card.appendChild(btn);
     }
@@ -130,7 +301,7 @@
     const workspaceUris = await getWorkspaceUris();
     const res = await apiFetch('/api/recent', { workspaceUris });
     const data = await res.json();
-    if (!res.ok) throw new Error(data?.error || '读取最近文档失败');
+    if (!res.ok) throw new Error(translateApiError(data, t().scanFailed));
     return Array.isArray(data.files) ? data.files : [];
   }
 
@@ -140,7 +311,7 @@
       const empty = document.createElement('div');
       empty.className = 'qv-empty-hint';
       empty.style.padding = '12px 8px';
-      empty.textContent = '暂未扫描到 Word / Excel / PPT / PDF 文件。';
+      empty.textContent = t().emptyRecent;
       container.appendChild(empty);
       return;
     }
@@ -170,19 +341,20 @@
   }
 
   async function refreshRecentPopover() {
-    RECENT_POPOVER_LIST.textContent = '加载中…';
+    RECENT_POPOVER_LIST.textContent = t().loading;
     try {
       const files = await fetchRecentList();
       renderRecentItems(RECENT_POPOVER_LIST, files);
     } catch (err) {
-      RECENT_POPOVER_LIST.textContent = err?.message || '扫描失败';
+      RECENT_POPOVER_LIST.textContent = err?.message || t().scanFailed;
     }
   }
 
   async function showEmptyState() {
+    const dict = t();
     currentFilePath = '';
     FILE_BADGE.hidden = true;
-    FILE_NAME.textContent = '文档预览';
+    FILE_NAME.textContent = dict.appTitle;
     FILE_NAME.title = '';
     BTN_RELOAD.hidden = true;
     clearEl(CONTROLS);
@@ -197,17 +369,17 @@
     const pathCard = document.createElement('div');
     pathCard.className = 'qv-empty-card';
     const h3 = document.createElement('h3');
-    h3.textContent = '打开本地文档预览（纯只读）';
+    h3.textContent = dict.emptyHeading;
     const form = document.createElement('form');
     form.className = 'qv-path-form';
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'qv-path-input';
-    input.placeholder = '粘贴完整文件路径，如 C:\\path\\to\\file.docx';
+    input.placeholder = dict.pathPlaceholder;
     const submit = document.createElement('button');
     submit.type = 'submit';
     submit.className = 'qv-path-submit';
-    submit.textContent = '预览';
+    submit.textContent = dict.previewBtn;
     form.appendChild(input);
     form.appendChild(submit);
     form.addEventListener('submit', (e) => {
@@ -217,7 +389,7 @@
     });
     const hint = document.createElement('p');
     hint.className = 'qv-empty-hint';
-    hint.textContent = '支持 .docx / .xlsx / .xls / .csv / .tsv / .pptx / .pdf，不限工作区，纯离线本地渲染。';
+    hint.textContent = dict.emptyHint;
     pathCard.appendChild(h3);
     pathCard.appendChild(form);
     pathCard.appendChild(hint);
@@ -225,10 +397,10 @@
     const recentCard = document.createElement('div');
     recentCard.className = 'qv-empty-card';
     const rh3 = document.createElement('h3');
-    rh3.textContent = '最近生成的成品';
+    rh3.textContent = dict.recentHeading;
     const listBox = document.createElement('div');
     listBox.className = 'qv-recent-list';
-    listBox.textContent = '正在扫描…';
+    listBox.textContent = dict.scanning;
     recentCard.appendChild(rh3);
     recentCard.appendChild(listBox);
 
@@ -240,7 +412,7 @@
       const files = await fetchRecentList();
       if (listBox.isConnected) renderRecentItems(listBox, files);
     } catch (err) {
-      if (listBox.isConnected) listBox.textContent = err?.message || '扫描失败';
+      if (listBox.isConnected) listBox.textContent = err?.message || dict.scanFailed;
     }
   }
 
@@ -266,7 +438,7 @@
       if (!src.startsWith('blob:') && !src.startsWith('data:image/')) {
         const placeholder = document.createElement('span');
         placeholder.style.cssText = 'color:#6e7781;font-size:11px;border:1px dashed #cbd5e1;padding:1px 4px;border-radius:3px;';
-        placeholder.textContent = `[外部图片: ${img.getAttribute('alt') || '已屏蔽'}]`;
+        placeholder.textContent = t().externalImg(img.getAttribute('alt'));
         img.replaceWith(placeholder);
       }
     }
@@ -283,7 +455,7 @@
 
   async function renderDocx(buffer, isCurrent) {
     if (!window.docx?.renderAsync) {
-      throw new Error('缺少 docx-preview 离线库');
+      throw new Error(t().missingDocxLib);
     }
 
     let zoom = 100;
@@ -356,7 +528,7 @@
       const tip = document.createElement('div');
       tip.className = 'qv-empty-hint';
       tip.style.padding = '6px 8px';
-      tip.textContent = '未检测到标题大纲';
+      tip.textContent = t().noOutline;
       outline.appendChild(tip);
     }
 
@@ -365,7 +537,7 @@
     const btnOutline = document.createElement('button');
     btnOutline.type = 'button';
     btnOutline.className = 'qv-btn';
-    btnOutline.textContent = '大纲';
+    btnOutline.textContent = t().outline;
     btnOutline.dataset.active = 'false';
     btnOutline.addEventListener('click', () => {
       showOutline = !showOutline;
@@ -378,15 +550,15 @@
     const zOut = document.createElement('button');
     zOut.type = 'button';
     zOut.textContent = '−';
-    zOut.title = '缩小';
+    zOut.title = t().zoomOut;
     const zLbl = document.createElement('button');
     zLbl.type = 'button';
     zLbl.textContent = '100%';
-    zLbl.title = '重置缩放';
+    zLbl.title = t().zoomReset;
     const zIn = document.createElement('button');
     zIn.type = 'button';
     zIn.textContent = '+';
-    zIn.title = '放大';
+    zIn.title = t().zoomIn;
     const applyZoom = (val) => {
       zoom = Math.max(60, Math.min(180, val));
       zoomStage.style.zoom = String(zoom / 100);
@@ -409,7 +581,7 @@
 
   async function renderSpreadsheet(buffer, ext, isCurrent) {
     if (!window.XLSX?.read) {
-      throw new Error('缺少 SheetJS (xlsx) 离线库');
+      throw new Error(t().missingXlsxLib);
     }
 
     let wb;
@@ -429,7 +601,7 @@
 
     if (!isCurrent()) return null;
     const sheetNames = wb.SheetNames || [];
-    if (!sheetNames.length) throw new Error('工作簿中没有可显示的工作表');
+    if (!sheetNames.length) throw new Error(t().noSheets);
 
     let activeSheet = 0;
     let query = '';
@@ -440,7 +612,7 @@
     const searchInput = document.createElement('input');
     searchInput.type = 'search';
     searchInput.className = 'qv-search-input';
-    searchInput.placeholder = '筛选关键词…';
+    searchInput.placeholder = t().filterPlaceholder;
     let debounceTimer = null;
     searchInput.addEventListener('input', () => {
       clearTimeout(debounceTimer);
@@ -477,7 +649,7 @@
       if (!ws || !ws['!ref']) {
         const empty = document.createElement('div');
         empty.className = 'qv-center';
-        empty.textContent = '此工作表为空';
+        empty.textContent = t().emptySheet;
         wrap.appendChild(empty);
         drawBar(0, 0);
         return;
@@ -619,8 +791,8 @@
       info.className = 'qv-meta-text';
       const totalPages = Math.max(1, Math.ceil(matchedRows / SHEET_PAGE_SIZE));
       info.textContent = query
-        ? `匹配 ${matchedRows} / ${totalRows} 行`
-        : `${totalRows} 行`;
+        ? t().matchedRows(matchedRows, totalRows)
+        : t().totalRows(totalRows);
       right.appendChild(info);
 
       if (totalPages > 1) {
@@ -660,7 +832,7 @@
 
   async function renderPptx(buffer, isCurrent) {
     if (!window.QVPptx?.parsePptxBuffer) {
-      throw new Error('缺少 PPTX 渲染模块');
+      throw new Error(t().missingPptxLib);
     }
 
     const parsed = await window.QVPptx.parsePptxBuffer(buffer, {
@@ -672,7 +844,7 @@
     }
     if (!parsed.slides.length) {
       parsed.dispose();
-      throw new Error('PPTX 文件中没有可显示的幻灯片');
+      throw new Error(t().noSlides);
     }
 
     let slideIndex = 0;
@@ -696,14 +868,14 @@
     const btnPrev = document.createElement('button');
     btnPrev.type = 'button';
     btnPrev.textContent = '‹';
-    btnPrev.title = '上一页 (←)';
+    btnPrev.title = t().prevSlide;
     const lblPage = document.createElement('button');
     lblPage.type = 'button';
     lblPage.disabled = true;
     const btnNext = document.createElement('button');
     btnNext.type = 'button';
     btnNext.textContent = '›';
-    btnNext.title = '下一页 (→)';
+    btnNext.title = t().nextSlide;
     pill.appendChild(btnPrev);
     pill.appendChild(lblPage);
     pill.appendChild(btnNext);
@@ -711,7 +883,7 @@
     const btnNotes = document.createElement('button');
     btnNotes.type = 'button';
     btnNotes.className = 'qv-btn';
-    btnNotes.textContent = '备注';
+    btnNotes.textContent = t().notes;
     btnNotes.dataset.active = 'false';
 
     CONTROLS.appendChild(pill);
@@ -735,7 +907,7 @@
       btnPrev.disabled = slideIndex <= 0;
       btnNext.disabled = slideIndex >= parsed.slides.length - 1;
 
-      const noteText = slide.notes || '（本页无演讲者备注）';
+      const noteText = slide.notes || t().noNotes;
       notesEl.textContent = noteText;
       notesEl.hidden = !showNotes;
       btnNotes.dataset.active = String(showNotes);
@@ -783,7 +955,7 @@
   async function renderPdf(buffer, isCurrent) {
     const pdfjsLib = window.pdfjsLib;
     if (!pdfjsLib?.getDocument) {
-      throw new Error('缺少 PDF.js 离线库');
+      throw new Error(t().missingPdfLib);
     }
     pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.js';
 
@@ -896,7 +1068,7 @@
         holder.dataset.page = String(i);
         holder.style.width = `${targetWidth}px`;
         holder.style.height = `${estHeight}px`;
-        holder.textContent = `第 ${i} 页`;
+        holder.textContent = t().pdfPage(i);
         scroll.appendChild(holder);
         pageWrappers.push(holder);
         observer.observe(holder);
@@ -965,13 +1137,13 @@
     FILE_BADGE.hidden = true;
     FILE_NAME.textContent = cleanPath.split(/[\\/]/).pop() || cleanPath;
     FILE_NAME.title = cleanPath;
-    showLoading('正在读取文档…');
+    showLoading(t().readingDoc);
 
     try {
       const infoRes = await apiFetch('/api/file-info', { path: cleanPath });
       const info = await infoRes.json();
       if (!isCurrent()) return;
-      if (!infoRes.ok) throw new Error(info?.error || `读取文件信息失败 (HTTP ${infoRes.status})`);
+      if (!infoRes.ok) throw new Error(translateApiError(info, t().readInfoFailed(infoRes.status)));
 
       FILE_BADGE.hidden = false;
       FILE_BADGE.dataset.ext = info.ext;
@@ -980,14 +1152,14 @@
       FILE_NAME.title = `${info.path} (${formatBytes(info.size)})`;
       setTabTitle(info.name);
 
-      showLoading('正在渲染文档…');
+      showLoading(t().renderingDoc);
       const rawRes = await apiFetch('/api/file-raw', { path: info.path });
       if (!isCurrent()) return;
       if (!rawRes.ok) {
-        let errText = `读取文件内容失败 (HTTP ${rawRes.status})`;
+        let errText = t().readRawFailed(rawRes.status);
         try {
           const j = await rawRes.json();
-          if (j?.error) errText = j.error;
+          errText = translateApiError(j, errText);
         } catch {}
         throw new Error(errText);
       }
@@ -1004,7 +1176,7 @@
       } else if (info.ext === '.pdf') {
         cleanup = await renderPdf(buffer, isCurrent);
       } else {
-        throw new Error(`不支持的格式：${info.ext}`);
+        throw new Error(t().unsupportedExt(info.ext));
       }
 
       if (isCurrent()) {
@@ -1016,6 +1188,20 @@
       if (!isCurrent()) return;
       showError(err?.message || String(err), () => openDocument(cleanPath));
     }
+  }
+
+  if (BTN_LANG) {
+    BTN_LANG.addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'zh-CN' : 'en';
+      try { localStorage.setItem('qv.lang', currentLang); } catch {}
+      applyStaticI18n();
+      if (!RECENT_POPOVER.hidden) refreshRecentPopover();
+      if (currentFilePath) {
+        openDocument(currentFilePath);
+      } else {
+        showEmptyState();
+      }
+    });
   }
 
   BTN_RELOAD.addEventListener('click', () => {
@@ -1041,6 +1227,7 @@
   });
 
   function syncFromUrl() {
+    applyStaticI18n();
     const file = readFileParam();
     if (file) {
       openDocument(file);
